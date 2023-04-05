@@ -44,7 +44,7 @@ Calculates the average number of orders for each client and returns a list of cl
 * `List<Vehicle> findMostOrderedVehicles(int maxCount)`  
 Calculates how many times each vehicle in the fleet has been ordered and then returns the _maxCount_ of the vehicles ordered most frequently. If the total number of vehicles is less than _maxCount_, a list of all the vehicles is returned.
 
-* `List<Vehicle> sortByID()`
+* `List<Vehicle> sortByID()`  
 Returns all vehicles sorted by _id_ as a new list  
 
 * `List<Vehicle> sortByYearOfProduction()`  
