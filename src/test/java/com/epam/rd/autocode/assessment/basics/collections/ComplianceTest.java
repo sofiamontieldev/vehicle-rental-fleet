@@ -14,7 +14,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
@@ -58,7 +57,7 @@ class ComplianceTest {
 							.collect(Collectors.joining("\n"))
 					)
 					.collect(Collectors.joining("\n")).trim();
-        List<String> expected = Arrays.asList(expectedContent.split("\n"));
+        List<String> expected = Arrays.asList(expectedContent.split("\r?\n"));
         List<String> actual = Arrays.asList(actualContent.split("\n"));
         for (int j = 0; j < expected.size(); j++) {
         	assertEquals(expected.get(j), actual.get(j), () -> "Declarations must be the same");
