@@ -68,7 +68,7 @@ class AgencyTest {
 
 	////////////////////////////////////////////////////////////////////////////
 	
-	private static final SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");	
+   private static final SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");	
 
 	private static List<Vehicle> vehicles; 
 	private static List<Order> orders; 
@@ -174,6 +174,7 @@ class AgencyTest {
 				.toList();
 		List<Long> expected = Arrays.stream(ids.split(", "))
 				.map(Long::valueOf).toList();
+		
 		assertIterableEquals(expected, actual);
 	}
 	
@@ -337,4 +338,6 @@ class AgencyTest {
 		assertIterableEquals(expected, actual);
 	}
 	
+
 }
+
