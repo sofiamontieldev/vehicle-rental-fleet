@@ -1,7 +1,17 @@
 package com.epam.rd.autocode.assessment.basics.collections;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertIterableEquals;
+import com.epam.rd.autocode.assessment.basics.entity.BodyType;
+import com.epam.rd.autocode.assessment.basics.entity.Client;
+import com.epam.rd.autocode.assessment.basics.entity.Order;
+import com.epam.rd.autocode.assessment.basics.entity.Vehicle;
+import com.opencsv.CSVReader;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import spoon.Launcher;
 
 import java.io.Reader;
 import java.lang.reflect.Constructor;
@@ -10,26 +20,15 @@ import java.lang.reflect.Modifier;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
-
-import com.epam.rd.autocode.assessment.basics.entity.BodyType;
-import com.epam.rd.autocode.assessment.basics.entity.Client;
-import com.epam.rd.autocode.assessment.basics.entity.Order;
-import com.epam.rd.autocode.assessment.basics.entity.Vehicle;
-import com.opencsv.CSVReader;
-
-import spoon.Launcher;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertIterableEquals;
 
 class AgencyTest {
 
@@ -67,8 +66,8 @@ class AgencyTest {
 	}
 
 	////////////////////////////////////////////////////////////////////////////
-	
-   private static final SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");	
+
+	private static final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd kk:mm");
 
 	private static List<Vehicle> vehicles; 
 	private static List<Order> orders; 
@@ -97,39 +96,39 @@ class AgencyTest {
 	    if( char.class == clazz ) return value.charAt(0);
 	    return value;
 	}
-	
+
 	@SuppressWarnings("unchecked")
 	private static <T> List<T> obtainListFromCSV(Class<T> clazz) throws Exception {
 		String name = clazz.getSimpleName().toLowerCase();
 		List<T> list  = new ArrayList<>();
 		Constructor<?> constr = Arrays.stream(clazz.getConstructors())
-			.filter(c -> c.getParameterTypes().length > 0)
-			.limit(1)
-			.findFirst()
-			.get();
+				.filter(c -> c.getParameterTypes().length > 0)
+				.limit(1)
+				.findFirst()
+				.get();
 		Class<?>[] types = constr.getParameterTypes();
 		Path path = Paths.get("src/test/resources/" + name + ".csv");
 		Reader reader = Files.newBufferedReader(path);
-	    CSVReader csvReader =  new CSVReader(reader);
-	    csvReader.skip(1);
-	    List<String[]> lines = csvReader.readAll();
-	    for (String[] f : lines) {
-	    	Object[] args = new Object[types.length];
-	    	for (int j = 0; j < types.length; j++) {
-	    		if (types[j].isPrimitive()) {
-	    			args[j] = toObject(types[j], f[j]);
-	    		} else if (types[j].isEnum()) {
-	    			args[j] = types[j].getMethod("valueOf", String.class).invoke(null, new Object[] {f[j]});
-	    		} else if (types[j] == java.util.Date.class) {
-	    			args[j] = sdf.parse(f[j]);
-	    		} else {
-	    			args[j] = types[j].getConstructor(String.class).newInstance(f[j]);
-	    		}
-	    	}
-	    	list.add((T)constr.newInstance(args));
-	    } 
-	    csvReader.close();
-	    return list;
+		CSVReader csvReader =  new CSVReader(reader);
+		csvReader.skip(1);
+		List<String[]> lines = csvReader.readAll();
+		for (String[] f : lines) {
+			Object[] args = new Object[types.length];
+			for (int j = 0; j < types.length; j++) {
+				if (types[j].isPrimitive()) {
+					args[j] = toObject(types[j], f[j]);
+				} else if (types[j].isEnum()) {
+					args[j] = types[j].getMethod("valueOf", String.class).invoke(null, new Object[] {f[j]});
+				} else if (types[j] == LocalDateTime.class) {
+					args[j] = LocalDateTime.parse(f[j], dateTimeFormatter);
+				} else {
+					args[j] = types[j].getConstructor(String.class).newInstance(f[j]);
+				}
+			}
+			list.add((T)constr.newInstance(args));
+		}
+		csvReader.close();
+		return list;
 	}
 	
 	private Agency agency;
