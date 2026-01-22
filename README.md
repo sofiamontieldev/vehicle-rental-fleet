@@ -18,7 +18,7 @@ The agency provides different operations to **add, search, filter, and sort** da
 ## Domain Model UML
 The class diagram of the Domain model is shown in the figure below:
 
-![Vehicle Rental Agency UML](domain-uml.drawio.svg)
+![Vehicle Rental Agency UML](domain-classes-uml.drawio.png)
 
 The UML diagram describes:
 
